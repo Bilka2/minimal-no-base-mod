@@ -73,7 +73,8 @@ properties.attack_parameters = function()
   return
   {
     type = "stream", -- required by fluid turret
-    ammo_type = {category = "dummy-ammo-category"},
+    ammo_category = "dummy-ammo-category",
+    ammo_type = {},
     range = 1,
     cooldown = 1,
     animation = properties.rotated_animation() -- required by unit
@@ -111,7 +112,7 @@ end
 properties.oriented_cliff_prototype = function()
   return
   {
-    collision_bounding_box = properties.bounding_box(),
+    collision_bounding_box = properties.nonzero_bounding_box(),
     pictures = {properties.sprite()},
     fill_volume = 1
   }
@@ -143,7 +144,7 @@ properties.damage_prototype = function()
   return {amount = 1, type = "physical"}
 end
 properties.fluid_box = function()
-  return {pipe_connections = {}}
+  return {volume = 1, pipe_connections = {}}
 end
 properties.heat_buffer = function()
   return

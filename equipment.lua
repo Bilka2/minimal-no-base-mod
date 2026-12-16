@@ -79,5 +79,10 @@ data:extend({
     type = "solar-panel-equipment",
     name = "dummy-solar-panel-equipment",
     power = "1J"
-  }
+  },
+  add_equipment_properties
+  {
+    type = "equipment-ghost",
+    name = "dummy-equipment-ghost"
+  },
 })

@@ -3,14 +3,53 @@ require("items")
 require("entities")
 require("equipment")
 
+-- Useful for filling out the default collision masks
+local info = require("__core__/lualib/prototype-info")
+
 -- The utility constants are defined in the core mod.
 --   Removing this property means trigger-target-types "common" and "ground-unit" do not have to be created.
 data.raw["utility-constants"]["default"].default_trigger_target_mask_by_type = nil
+--   Clearing these properties means various default collision masks do not have to be created.
+data.raw["utility-constants"]["default"].default_collision_masks = {}
+for _,prototype_type in pairs(info["entity"].types) do
+  data.raw["utility-constants"]["default"].default_collision_masks[prototype_type] = {layers = {ground_tile = true}}
+end
+for _,stock in pairs(info["rolling-stock"].types) do
+  data.raw["utility-constants"]["default"].default_collision_masks[stock .. "/transition"] = {layers = {ground_tile = true}}
+  data.raw["utility-constants"]["default"].default_collision_masks[stock .. "/elevated"] = {layers = {ground_tile = true}}
+end
+data.raw["utility-constants"]["default"].default_collision_masks["character/flying"] = {layers = {}}
+data.raw["utility-constants"]["default"].default_collision_masks["gate/opened"] = {layers = {}}
+data.raw["utility-constants"]["default"].default_collision_masks["projectile/hit"] = {layers = {}}
+for _,signal in pairs(info["rail-signal-base"].types) do
+  data.raw["utility-constants"]["default"].default_collision_masks[signal .. "/elevated"] = {layers = {ground_tile = true}}
+end
+data.raw["utility-constants"]["default"].default_collision_masks["rail-ramp/allow_on_deep_oil_ocean"] = {layers = {}}
+data.raw["utility-constants"]["default"].default_collision_masks["rail-support/allow_on_deep_oil_ocean"] = {layers = {}}
+data.raw["utility-constants"]["default"].building_collision_mask = {layers = {}}
+data.raw["utility-constants"]["default"].show_chunk_components_collision_mask = {layers = {}}
+data.raw["utility-constants"]["default"].water_collision_mask = {layers = {}}
+data.raw["utility-constants"]["default"].ghost_layer = "ground_tile"
+--   Set up the default processions to use the dummies
+data.raw["utility-constants"]["default"].default_platform_procession_set =
+{
+  departure = {"dummy-departure-procession"},
+  arrival = {"dummy-arrival-procession"}
+}
+data.raw["utility-constants"]["default"].default_planet_procession_set =
+{
+  departure = {"dummy-departure-procession"},
+  arrival = {"dummy-arrival-procession"}
+}
 -- The "x-unknown" prototypes are defined in the core mod.
 --   Setting the subgroup to an existing one means the default subgroup "fluid" does not have to be created.
 data.raw["fluid"]["fluid-unknown"].subgroup = "other"
 --   Setting the collision mask to something walkable means the game accepts this as the needed tile prototype.
-data.raw["tile"]["tile-unknown"].collision_mask = {"ground-tile"}
+data.raw["tile"]["tile-unknown"].collision_mask = {layers = {ground_tile = true}}
+
+-- The god controller prototype is defined in the core mod.
+--   Setting the crafting categories to an existing one means the recipe category "hand-crafting" does not have to be created.
+data.raw["god-controller"]["default"].crafting_categories = {"crafting"}
 
 -- Miscellaneous prototypes that are required by the required prototypes. Mostly categories.
 data:extend({
@@ -49,7 +88,36 @@ data:extend({
   properties.add_icon
   {
     type = "item-group",
-    name = "dummy-item-group"
+    name = "intermediate-products"
+  },
+  {
+    type = "collision-layer",
+    name = "ground_tile"
+  },
+  {
+    type = "procession",
+    name = "dummy-arrival-procession",
+    procession_style = 0,
+    timeline = {duration = 1, layers = {{type = "pod-distance-traveled", frames = {{distance = 1, timestamp = 1}}}}},
+    usage = "arrival"
+  },
+  {
+    type = "procession",
+    name = "dummy-departure-procession",
+    procession_style = 0,
+    timeline = {duration = 1, layers = {{type = "pod-distance-traveled", frames = {{distance = 1, timestamp = 1}}}}},
+    usage = "departure"
+  },
+  {
+    type = "procession",
+    name = "dummy-intermezzo-procession",
+    procession_style = 0,
+    timeline = {duration = 1, layers = {{type = "pod-distance-traveled", frames = {{distance = 1, timestamp = 1}}}}},
+    usage = "intermezzo"
+  },
+  {
+    type = "impact-category",
+    name = "default"
   }
 })
 
@@ -58,9 +126,17 @@ data:extend({
 --   Core prototypes that are items or entities are included in items.lua and entities.lua respectively.
 data:extend({
   {
+    type = "airborne-pollutant",
+    name = "pollution",
+    affects_evolution = false,
+    affects_water_tint = false,
+    chart_color = properties.color(),
+    icon = properties.sprite()
+  },
+  {
     type = "item-subgroup",
     name = "other",
-    group = "dummy-item-group"
+    group = "intermediate-products"
   },
   {
     type = "equipment-grid",
@@ -87,6 +163,30 @@ data:extend({
     name = "signal-each",
     subgroup = "other"
   },
+  properties.add_icon
+  {
+    type = "virtual-signal",
+    name = "signal-item-parameter",
+    subgroup = "other"
+  },
+  properties.add_icon
+  {
+    type = "virtual-signal",
+    name = "signal-fuel-parameter",
+    subgroup = "other"
+  },
+  properties.add_icon
+  {
+    type = "virtual-signal",
+    name = "signal-fluid-parameter",
+    subgroup = "other"
+  },
+  properties.add_icon
+  {
+    type = "virtual-signal",
+    name = "signal-signal-parameter",
+    subgroup = "other"
+  },
   {
     type = "damage-type",
     name = "physical"
@@ -94,6 +194,39 @@ data:extend({
   {
     type = "damage-type",
     name = "impact"
+  },
+  {
+    type = "damage-type",
+    name = "electric"
+  },
+  properties.add_icon
+  {
+    type = "planet",
+    name = "nauvis",
+    distance = 1,
+    orientation = 1
+  },
+  {
+    type = "surface-property",
+    name = "solar-power",
+    default_value = 1
+  },
+  {
+    type = "surface-property",
+    name = "robot-energy-usage",
+    default_value = 1
+  },
+  {
+    type = "surface-property",
+    name = "day-night-cycle",
+    default_value = 1
+  },
+  properties.add_icon
+  {
+    type = "quality",
+    name = "normal",
+    color = properties.color(),
+    level = 0
   },
   {
     type = "trivial-smoke",
@@ -107,9 +240,14 @@ data:extend({
 -- The map settings are required, despite not being a core prototype. These map settings are simply a copy from the base mod.
 data:extend({
   {
-    type="map-settings",
-    name="map-settings",
+    type = "map-settings",
+    name = "map-settings",
 
+    asteroids =
+    {
+      spawning_rate = 1,
+      max_ray_portals_expanded_per_tick = 100,
+    },
     pollution=
     {
       enabled=true,
@@ -122,7 +260,6 @@ data:extend({
       pollution_with_max_forest_damage = 150,
       pollution_per_tree_damage = 50,
       pollution_restored_per_tree_damage = 10,
-      max_pollution_to_restore_trees = 20,
       enemy_attack_pollution_consumption_modifier = 1
     },
 
@@ -137,18 +274,21 @@ data:extend({
     enemy_expansion=
     {
       enabled = true,
-      max_expansion_distance = 7,
-      friendly_base_influence_radius = 2,
-      enemy_building_influence_radius = 2,
-      building_coefficient = 0.1,
-      other_base_coefficient = 2.0,
+      max_expansion_distance = 5,
+      min_expansion_distance = 3,
+      friendly_base_influence_radius = 6,
+      enemy_building_influence_radius = 3,
+      building_coefficient = 0.5,
+      other_base_coefficient = 3.0,
       neighbouring_chunk_coefficient = 0.5,
-      neighbouring_base_chunk_coefficient = 0.4;
-      max_colliding_tiles_coefficient = 0.9,
+      neighbouring_base_chunk_coefficient = 0.5,
+      max_colliding_tiles_coefficient = 0.8,
       settler_group_min_size = 5,
-      settler_group_max_size = 20,
-      min_expansion_cooldown = 4 * 3600,
-      max_expansion_cooldown = 60 * 3600
+      settler_group_max_size = 10,
+      evolution_group_size_factor = 8.0,
+      min_expansion_cooldown = 10 * 60 * 60,
+      max_expansion_cooldown = 60 * 60 * 60,
+      build_base_unit_dispatch_cooldown = 30 * 60
     },
 
     unit_group=
@@ -166,25 +306,6 @@ data:extend({
       tick_tolerance_when_member_arrives = 60,
       max_gathering_unit_groups = 30,
       max_unit_group_size = 200
-    },
-
-    steering=
-    {
-      default=
-      {
-        radius = 1.2,
-        separation_force = 0.005,
-        separation_factor = 1.2,
-        force_unit_fuzzy_goto_behavior = false
-      },
-      moving=
-      {
-        radius = 3,
-        separation_force = 0.01,
-        separation_factor = 3,
-
-        force_unit_fuzzy_goto_behavior = false
-      }
     },
 
     path_finder=
@@ -221,17 +342,10 @@ data:extend({
       start_to_goal_cost_multiplier_to_terminate_path_find = 2000.0,
       overload_levels = {0, 100, 500},
       overload_multipliers = {2, 3, 4},
-      negative_path_cache_delay_interval = 20
+      negative_path_cache_delay_interval = 20,
     },
-
     max_failed_behavior_count = 3,
 
-    difficulty_settings =
-    {
-       recipe_difficulty = defines.difficulty_settings.recipe_difficulty.normal,
-       technology_difficulty = defines.difficulty_settings.technology_difficulty.normal,
-       -- technology_price_multiplier -- not needed
-       -- research_queue_setting -- not needed
-    }
+    difficulty_settings = {}
   }
 })

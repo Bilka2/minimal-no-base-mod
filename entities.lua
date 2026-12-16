@@ -9,6 +9,7 @@ local function add_turret_properties(prototype)
   prototype.call_for_help_radius = 1
   prototype.attack_parameters = properties.attack_parameters()
   prototype.folded_animation = properties.rotated_animation()
+  prototype.graphics_set = {}
   return prototype
 end
 
@@ -68,7 +69,7 @@ local function add_rolling_stock_properties(prototype)
   prototype.joint_distance = 4
 
   prototype.max_speed = 1
-  prototype.pictures = properties.rotated_sprite()
+  prototype.pictures = {rotated = properties.rotated_sprite()}
   prototype.vertical_selection_shift = 1
   return prototype
 end
@@ -179,7 +180,8 @@ data:extend({
     gun = "dummy-gun",
     inventory_size = 1,
     manual_range_modifier = 1,
-    turret_rotation_speed = 1
+    turret_rotation_speed = 1,
+    cannon_base_shift = {0, 0, 0}
   },
   add_rolling_stock_properties
   {
@@ -202,21 +204,17 @@ data:extend({
   {
     type = "beacon",
     name = "dummy-beacon",
-    animation = properties.animation(),
-    base_picture = properties.sprite(),
     distribution_effectivity = 1,
     energy_source = properties.void_energy_source(),
     energy_usage = "1J",
-    module_specification = {},
-    supply_area_distance = 1
+    supply_area_distance = 1,
+    module_slots = 0
   },
   {
     type = "beam",
     name = "dummy-beam",
-    body = properties.animation(),
+    graphics_set = {},
     damage_interval = 1,
-    head = properties.animation(),
-    tail = properties.animation(),
     width = 1
   },
   {
@@ -228,15 +226,6 @@ data:extend({
     fluid_box = properties.fluid_box(),
     output_fluid_box = properties.fluid_box(),
     target_temperature = 1,
-    structure =
-    {
-      north = properties.sprite(),
-      east = properties.sprite(),
-      south = properties.sprite(),
-      west = properties.sprite(),
-    },
-    fire = {},
-    fire_glow = {},
   },
   {
     type = "burner-generator",
@@ -264,6 +253,12 @@ data:extend({
     inventory_size = 1
   },
   {
+    type = "cargo-pod",
+    name = "dummy-cargo-pod",
+    inventory_size = 1,
+    spawned_container = "dummy-container"
+  },
+  {
     type = "character",
     name = "dummy-character",
     mining_speed = 1,
@@ -285,12 +280,11 @@ data:extend({
     damage_hit_tint = properties.color(),
     running_sound_animation_positions = {},
     mining_with_tool_particles_animation_positions = {},
+    moving_sound_animation_positions = {},
     animations =
     {
       {
-        idle = properties.rotated_animation(),
         idle_with_gun = properties.rotated_animation(),
-        running = properties.rotated_animation(),
         running_with_gun = properties.rotated_sprite_custom_direction_count(18),
         mining_with_tool = properties.rotated_animation()
       }
@@ -381,10 +375,16 @@ data:extend({
     name = "dummy-corpse"
   },
   {
-    type = "curved-rail",
-    name = "dummy-curved-rail",
-    pictures = properties.rail_pictures(),
-    placeable_by = {item = "dummy-rail-planner", count = 1}
+    type = "curved-rail-a",
+    name = "dummy-curved-rail-a"
+  },
+  {
+    type = "curved-rail-b",
+    name = "dummy-curved-rail-b"
+  },
+  {
+    type = "display-panel",
+    name = "dummy-display-panel"
   },
   add_combinator_properties
   {
@@ -422,6 +422,22 @@ data:extend({
     energy_source = properties.void_energy_source()
   },
   {
+    type = "elevated-curved-rail-a",
+    name = "dummy-elevated-curved-rail-a"
+  },
+  {
+    type = "elevated-curved-rail-b",
+    name = "dummy-elevated-curved-rail-b"
+  },
+  {
+    type = "elevated-half-diagonal-rail",
+    name = "dummy-elevated-half-diagonal-rail"
+  },
+  {
+    type = "elevated-straight-rail",
+    name = "dummy-elevated-straight-rail"
+  },
+  {
     type = "entity-ghost",
     name = "dummy-entity-ghost"
   },
@@ -441,13 +457,6 @@ data:extend({
     type = "fish",
     name = "dummy-fish",
     pictures = properties.sprite()
-  },
-  {
-    type = "flame-thrower-explosion",
-    name = "dummy-flame-thrower-explosion",
-    animations = properties.animation(),
-    damage = properties.damage_prototype(),
-    slow_down_factor = 1
   },
   add_turret_properties
   {
@@ -506,6 +515,10 @@ data:extend({
     max_power_output = "1J"
   },
   {
+    type = "half-diagonal-rail",
+    name = "dummy-half-diagonal-rail"
+  },
+  {
     type = "heat-interface",
     name = "dummy-heat-interface",
     heat_buffer = properties.heat_buffer()
@@ -556,6 +569,12 @@ data:extend({
   {
     type = "highlight-box",
     name = "dummy-highlight-box"
+  },
+  add_rolling_stock_properties
+  {
+    type = "infinity-cargo-wagon",
+    name = "dummy-infinity-cargo-wagon",
+    inventory_size = 1
   },
   {
     type = "infinity-container",
@@ -622,9 +641,21 @@ data:extend({
     picture_set = properties.sprite(),
     trigger_radius = 1
   },
+  add_transport_belt_connectable_properties
   {
-    type = "leaf-particle",
-    name = "leaf-particle-for-migration" -- deprecated prototype
+    type = "lane-splitter",
+    name = "dummy-lane-splitter",
+    structure = properties.animation(),
+    tile_height = 1,
+    tile_width = 1
+  },
+  {
+    type = "legacy-curved-rail",
+    name = "dummy-legacy-curved-rail"
+  },
+  {
+    type = "legacy-straight-rail",
+    name = "dummy-legacy-straight-rail"
   },
   add_transport_belt_connectable_properties
   {
@@ -712,14 +743,9 @@ data:extend({
     fluid = "fluid-unknown",
     fluid_box = properties.fluid_box(),
     pumping_speed = 1,
-    graphics_set =
-    {
-      animation = properties.animation()
-    }
-  },
-  {
-    type = "particle",
-    name = "particle-for-migration" -- deprecated prototype
+    energy_source = properties.void_energy_source(),
+    energy_usage = "1J",
+    fluid_source_offset = properties.vector()
   },
   {
     type = "particle-source",
@@ -739,18 +765,7 @@ data:extend({
   {
     type = "pipe-to-ground",
     name = "dummy-pipe-to-ground",
-    fluid_box = properties.fluid_box(),
-    pictures = {
-      down = properties.sprite(),
-      up = properties.sprite(),
-      left = properties.sprite(),
-      right = properties.sprite(),
-    }
-  },
-  {
-    type = "player-port",
-    name = "dummy-player-port",
-    animation = properties.animation()
+    fluid_box = properties.fluid_box()
   },
   {
     type = "power-switch",
@@ -781,6 +796,10 @@ data:extend({
     animation = properties.animation()
   },
   {
+    type = "proxy-container",
+    name = "dummy-proxy-container"
+  },
+  {
     type = "pump",
     name = "dummy-pump",
     animations = properties.animation(),
@@ -803,27 +822,79 @@ data:extend({
   {
     type = "rail-chain-signal",
     name = "dummy-rail-chain-signal",
-    animation = properties.rotated_animation(),
-    -- HACK
-    selection_box_offsets= (function()
+    ground_picture_set =
+    {
+      structure = properties.rotated_animation(),
+      signal_color_to_structure_frame_index = {},
+      lights = {},
+      -- HACK
+      structure_align_to_animation_index = (function()
         local t = {}
-        for i=1,8 do
-          t[#t+1] = properties.vector()
+        for i=1,192 do
+          t[#t+1] = 0
         end
         return t
       end)()
+    },
+    elevated_picture_set =
+    {
+      structure = properties.rotated_animation(),
+      signal_color_to_structure_frame_index = {},
+      lights = {},
+      structure_align_to_animation_index = (function()
+        local t = {}
+        for i=1,192 do
+          t[#t+1] = 0
+        end
+        return t
+      end)()
+    }
+  },
+  {
+    type = "rail-ramp",
+    name = "dummy-rail-ramp"
   },
   {
     type = "rail-remnants",
     name = "dummy-rail-remnants",
-    bending_type = "straight",
-    pictures = properties.rail_pictures(),
+    related_rail = "dummy-straight-rail",
     collision_box = properties.nonzero_bounding_box()
   },
   {
     type = "rail-signal",
     name = "dummy-rail-signal",
-    animation = properties.rotated_animation()
+    ground_picture_set =
+    {
+      structure = properties.rotated_animation(),
+      signal_color_to_structure_frame_index = {},
+      lights = {},
+      -- HACK
+      structure_align_to_animation_index = (function()
+        local t = {}
+        for i=1,192 do
+          t[#t+1] = 0
+        end
+        return t
+      end)()
+    },
+    elevated_picture_set =
+    {
+      structure = properties.rotated_animation(),
+      signal_color_to_structure_frame_index = {},
+      lights = {},
+      structure_align_to_animation_index = (function()
+        local t = {}
+        for i=1,192 do
+          t[#t+1] = 0
+        end
+        return t
+      end)()
+    }
+  },
+  {
+    type = "rail-support",
+    name = "dummy-rail-support",
+    graphics_set = {structure = properties.rotated_sprite()}
   },
   {
     type = "reactor",
@@ -869,25 +940,8 @@ data:extend({
     crafting_speed = 1,
     crafting_categories = {"crafting"},
     active_energy_usage = "1J",
-    idle_energy_usage = "1J",
     lamp_energy_usage = "1J",
     rocket_entity = "dummy-rocket-silo-rocket",
-    satellite_animation = properties.animation(),
-    satellite_shadow_animation = properties.animation(),
-    arm_02_right_animation = properties.animation(),
-    arm_01_back_animation = properties.animation(),
-    arm_03_front_animation = properties.animation(),
-    shadow_sprite = properties.sprite(),
-    hole_sprite = properties.sprite(),
-    hole_light_sprite = properties.sprite(),
-    rocket_shadow_overlay_sprite = properties.sprite(),
-    rocket_glow_overlay_sprite = properties.sprite(),
-    door_back_sprite = properties.sprite(),
-    door_front_sprite = properties.sprite(),
-    base_day_sprite = properties.sprite(),
-    base_front_sprite = properties.sprite(),
-    red_lights_back_sprites = properties.sprite(),
-    red_lights_front_sprites = properties.sprite(),
     hole_clipping_box = properties.bounding_box(),
     door_back_open_offset = properties.vector(),
     door_front_open_offset = properties.vector(),
@@ -896,22 +950,15 @@ data:extend({
     times_to_blink = 1,
     light_blinking_speed = 1,
     door_opening_speed = 1,
-    rocket_parts_required = 1
+    rocket_parts_required = 1,
+    rocket_quick_relaunch_start_offset = 1,
+    cargo_station_parameters = {hatch_definitions = {{}}}
   },
   {
     type = "rocket-silo-rocket",
     name = "dummy-rocket-silo-rocket",
+    cargo_pod_entity = "dummy-cargo-pod",
     rocket_sprite = properties.sprite(),
-    rocket_shadow_sprite = properties.sprite(),
-    rocket_glare_overlay_sprite = properties.sprite(),
-    rocket_smoke_bottom1_animation = properties.animation(),
-    rocket_smoke_bottom2_animation = properties.animation(),
-    rocket_smoke_top1_animation = properties.animation(),
-    rocket_smoke_top2_animation = properties.animation(),
-    rocket_smoke_top3_animation = properties.animation(),
-    rocket_flame_animation = properties.animation(),
-    rocket_flame_left_animation = properties.animation(),
-    rocket_flame_right_animation = properties.animation(),
     rocket_rise_offset = properties.vector(),
     rocket_flame_left_rotation = 1,
     rocket_flame_right_rotation = 1,
@@ -933,6 +980,11 @@ data:extend({
     type = "rocket-silo-rocket-shadow",
     name = "dummy-rocket-silo-rocket-shadow"
   },
+  add_combinator_properties
+  {
+    type = "selector-combinator",
+    name = "dummy-selector-combinator"
+  },
   {
     type = "simple-entity",
     name = "dummy-simple-entity",
@@ -947,11 +999,6 @@ data:extend({
     type = "simple-entity-with-owner",
     name = "dummy-simple-entity-with-owner",
     picture = properties.sprite()
-  },
-  {
-    type = "smoke",
-    name = "smoke-for-migration", -- deprecated prototype
-    animation = properties.animation()
   },
   {
     type = "smoke-with-trigger",
@@ -973,13 +1020,32 @@ data:extend({
   {
     type = "spider-leg",
     name = "dummy-spider-leg",
-    part_length = 1,
+    base_position_selection_distance = 1,
     initial_movement_speed = 1,
+    knee_distance_factor = 1,
+    knee_height = 1,
+    minimal_step_size = 1,
     movement_acceleration = 1,
     movement_based_position_selection_distance = 1,
-    graphics_set = {},
-    target_position_randomisation_distance = 1,
-    minimal_step_size = 1
+    target_position_randomisation_distance = 1
+  },
+  {
+    type = "spider-unit",
+    name = "dummy-spider-unit",
+    attack_parameters = properties.attack_parameters(),
+    distraction_cooldown = 1,
+    height = 1,
+    vision_distance = 1,
+    spider_engine =
+    {
+      legs =
+      {
+        leg = "dummy-spider-leg",
+        mount_position = properties.vector(),
+        ground_position = properties.vector(),
+        walking_group = 1
+      }
+    }
   },
   add_vehicle_properties
   {
@@ -987,20 +1053,17 @@ data:extend({
     name = "dummy-spider-vehicle",
     energy_source = properties.void_energy_source(),
     inventory_size = 1,
-    graphics_set = {},
     spider_engine =
     {
-      military_target = "dummy-simple-entity-with-force",
       legs =
       {
         leg = "dummy-spider-leg",
         mount_position = properties.vector(),
         ground_position = properties.vector(),
-        blocking_legs = {}
+        walking_group = 1
       }
     },
     height = 1,
-    chunk_exploration_radius = 1,
     movement_energy_consumption = "1J",
     automatic_weapon_cycling = true,
     chain_shooting_cooldown_modifier = 1
@@ -1035,7 +1098,6 @@ data:extend({
   {
     type = "straight-rail",
     name = "dummy-straight-rail",
-    pictures = properties.rail_pictures(),
     placeable_by = {item = "dummy-rail-planner", count = 1}
   },
   {
@@ -1045,6 +1107,11 @@ data:extend({
     particle_horizontal_speed_deviation = 0,
     particle_spawn_interval = 1,
     particle_vertical_acceleration = 1
+  },
+  {
+    type = "temporary-container",
+    name = "dummy-temporary-container",
+    inventory_size = 1
   },
   {
     type = "tile-ghost",
@@ -1131,25 +1198,38 @@ data:extend({
     distance_per_frame = 1,
     distraction_cooldown = 1,
     movement_speed = 1,
-    pollution_to_join_attack = 1,
     run_animation = properties.rotated_animation(),
     vision_distance = 1
   },
   {
     type = "unit-spawner",
     name = "dummy-unit-spawner",
-    animations = properties.animation(),
     call_for_help_radius = 1,
+    graphics_set = {},
     max_count_of_owned_units = 1,
     max_friends_around_to_spawn = 1,
     max_richness_for_spawn_shift = 1,
     max_spawn_shift = 1,
-    pollution_absorption_absolute = 1,
-    pollution_absorption_proportional = 1,
     result_units = {{"dummy-unit", {{1, 1}}}},
     spawning_cooldown = {1, 1},
     spawning_radius = 1,
     spawning_spacing = 1
+  },
+  {
+    type = "valve",
+    name = "dummy-valve",
+    flow_rate = 1,
+    collision_box = properties.nonzero_bounding_box(),
+    fluid_box =
+    {
+      volume = 1,
+      pipe_connections =
+      {
+        {direction = defines.direction.north, position = {0, 0}, flow_direction = "output"},
+        {direction = defines.direction.south, position = {-0.5, 0}, flow_direction = "input-output"}
+      }
+    },
+    mode = "one-way"
   },
   {
     type = "wall",
