@@ -1,7 +1,6 @@
 local properties = require("common-properties")
 require("items")
 require("entities")
-require("equipment")
 
 -- Useful for filling out the default collision masks
 local info = require("__core__/lualib/prototype-info")
@@ -74,10 +73,6 @@ data:extend({
     name = "dummy-equipment-category"
   },
   {
-    type = "module-category",
-    name = "dummy-module-category"
-  },
-  {
     type = "optimized-particle",
     name = "dummy-optimized-particle",
     life_time = 2,
@@ -132,6 +127,12 @@ data:extend({
     affects_water_tint = false,
     chart_color = properties.color(),
     icon = properties.sprite()
+  },
+  {
+    type = "equipment-ghost",
+    name = "dummy-equipment-ghost",
+    sprite = properties.sprite(),
+    take_result = "dummy-item"
   },
   {
     type = "item-subgroup",

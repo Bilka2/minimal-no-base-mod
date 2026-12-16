@@ -1097,8 +1097,7 @@ data:extend({
   },
   {
     type = "straight-rail",
-    name = "dummy-straight-rail",
-    placeable_by = {item = "dummy-rail-planner", count = 1}
+    name = "dummy-straight-rail"
   },
   {
     type = "stream",

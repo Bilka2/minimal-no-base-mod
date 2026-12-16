@@ -1,5 +1,5 @@
--- This file contains all items, including ones that are core prototypes.
---   Core prototypes are named prototypes that the game requires to always exist, for example a "copper-cable" item.
+-- This file contains all required items, including ones that are core prototypes.
+--   Core prototypes are named prototypes that the game requires to always exist, for example a "copper-wire" item.
 
 local properties = require("common-properties")
 
@@ -28,51 +28,17 @@ local function add_selection_tool_properties(prototype)
   return prototype
 end
 
--- item prototypes, one of each, alphabetical by type
+-- Core item prototypes and some items required by other prototypes
 data:extend({
-  add_item_properties
-  {
-    type = "ammo",
-    name = "dummy-ammo",
-    ammo_category = "dummy-ammo-category",
-    ammo_type = {}
-  },
-  add_item_properties
-  {
-    type = "armor",
-    name = "dummy-armor",
-    infinite = true
-  },
   add_selection_tool_properties
   {
     type = "blueprint",
     name = "dummy-blueprint"
   },
-  add_item_properties
-  {
-    type = "blueprint-book",
-    name = "dummy-blueprint-book",
-    inventory_size = 1
-  },
-  add_item_properties
-  {
-    type = "capsule",
-    name = "dummy-capsule",
-    capsule_action =
-    {
-      type = "equipment-remote",
-      equipment = "dummy-active-defense-equipment"
-    }
-  },
   add_selection_tool_properties
   {
     type = "copy-paste-tool",
     name = "dummy-copy-paste-tool"
-  },
-  add_selection_tool_properties
-  {
-    type = "deconstruction-item",
-    name = "dummy-deconstruction-item"
   },
   add_item_properties
   {
@@ -85,74 +51,11 @@ data:extend({
     type = "item",
     name = "dummy-item"
   },
-  add_item_properties
-  {
-    type = "item-with-entity-data",
-    name = "dummy-item-with-entity-data"
-  },
-  add_item_properties
-  {
-    type = "item-with-inventory",
-    name = "dummy-item-with-inventory",
-    inventory_size = 1
-  },
-  add_item_properties
-  {
-    type = "item-with-label",
-    name = "dummy-item-with-label"
-  },
-  add_item_properties
-  {
-    type = "item-with-tags",
-    name = "dummy-item-with-tags"
-  },
-  add_item_properties
-  {
-    type = "module",
-    name = "dummy-module",
-    tier = 1,
-    effect = {},
-    category = "dummy-module-category"
-  },
-  add_item_properties
-  {
-    type = "rail-planner",
-    name = "dummy-rail-planner",
-    rails = {"dummy-straight-rail"}
-  },
-  add_item_properties
-  {
-    type = "repair-tool",
-    name = "dummy-repair-tool",
-    infinite = true,
-    speed = 1
-  },
-  add_selection_tool_properties
-  {
-    type = "selection-tool",
-    name = "dummy-selection-tool"
-  },
-  --add_item_properties
-  --{
-  --  type = "spidertron-remote",
-  --  name = "dummy-spidertron-remote",
-  --  icon_color_indicator_mask = properties.sprite_filename
-  --},
-  add_item_properties
-  {
-    type = "tool",
-    name = "dummy-tool",
-    infinite = true
-  },
   add_selection_tool_properties
   {
     type = "upgrade-item",
     name = "dummy-upgrade-item"
-  }
-})
-
--- core item prototypes that are not contained in the above data:extend
-data:extend({
+  },
   add_item_properties
   {
     type = "item",
