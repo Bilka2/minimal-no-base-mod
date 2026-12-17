@@ -76,9 +76,7 @@ data:extend({
     type = "optimized-particle",
     name = "dummy-optimized-particle",
     life_time = 2,
-    pictures = properties.animation(),
-    render_layer = properties.render_layer,
-    render_layer_when_on_ground = properties.render_layer
+    pictures = properties.animation()
   },
   properties.add_icon
   {
@@ -131,8 +129,7 @@ data:extend({
   {
     type = "equipment-ghost",
     name = "dummy-equipment-ghost",
-    sprite = properties.sprite(),
-    take_result = "dummy-item"
+    sprite = properties.sprite()
   },
   {
     type = "item-subgroup",

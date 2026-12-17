@@ -28,7 +28,7 @@ local function add_selection_tool_properties(prototype)
   return prototype
 end
 
--- Core item prototypes and some items required by other prototypes
+-- Core item prototypes
 data:extend({
   add_selection_tool_properties
   {
@@ -39,17 +39,6 @@ data:extend({
   {
     type = "copy-paste-tool",
     name = "dummy-copy-paste-tool"
-  },
-  add_item_properties
-  {
-    type = "gun",
-    name = "dummy-gun",
-    attack_parameters = properties.attack_parameters()
-  },
-  add_item_properties
-  {
-    type = "item",
-    name = "dummy-item"
   },
   add_selection_tool_properties
   {
@@ -85,5 +74,15 @@ data:extend({
   {
     type = "item",
     name = "no-item"
+  }
+})
+
+-- Items required by other prototypes
+data:extend({
+  add_item_properties
+  {
+    type = "gun",
+    name = "dummy-gun",
+    attack_parameters = properties.attack_parameters()
   }
 })
